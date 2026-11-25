@@ -1,0 +1,9 @@
+{
+  "name": "elevator-app",
+  "version": "1.0.0",
+  "description": "Interactive 4-floor elevator simulation implementing FIFO call queuing, single delegated event handlers, audio chimes, and occupant arrival scheduling.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  }
+}

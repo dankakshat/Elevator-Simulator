@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Elevator App — FIFO Dispatch &amp; Cross-Section Simulator</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="top-bar">
+        <div class="brand-group">
+          <div class="brand-mark" aria-hidden="true">
+            <span class="mark-shaft"></span>
+            <span class="mark-car"></span>
+          </div>
+          <div>
+            <h1>Elevator Control Simulator</h1>
+            <p class="subtitle">
+              4-Floor Architectural Cross-Section &bull; FIFO Call Queue &bull; Single Delegated Event Handlers
+            </p>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <div id="chime-indicator" class="chime-pill" aria-live="polite">
+            <span class="chime-dot"></span>
+            <span id="chime-label">Audio Ready</span>
+          </div>
+          <button id="toggle-sound-btn" type="button" class="action-btn" aria-pressed="false">
+            <span id="sound-icon">🔊</span>
+            <span id="sound-text">Sound ON</span>
+          </button>
+          <button id="spawn-now-btn" type="button" class="action-btn accent-btn">
+            + Spawn Occupant
+          </button>
+          <button id="reset-sim-btn" type="button" class="action-btn danger-outline">
+            Reset
+          </button>
+        </div>
+      </header>
+
+      <main class="workspace-grid">
+        <!-- LEFT STAGE: BUILDING CROSS SECTION -->
+        <section class="card building-card" aria-label="Building Cross Section Diagram">
+          <div class="card-header">
+            <div>
+              <h2>Building Cross-Section</h2>
+              <span class="card-meta">Click floor hall buttons to call the elevator (FIFO order)</span>
+            </div>
+            <div class="legend-strip">
+              <span class="legend-item"><i class="dot amber"></i>Call Queued</span>
+              <span class="legend-item"><i class="dot sky"></i>En Route</span>
+              <span class="legend-item"><i class="dot emerald"></i>Doors Open</span>
+            </div>
+          </div>
+
+          <div class="building-frame">
+            <!-- Roof & Hoist Motor -->
+            <div class="building-roof">
+              <div class="roof-cornice">
+                <span class="roof-label">ROOFTOP MACHINE ROOM</span>
+              </div>
+              <div class="shaft-head">
+                <div id="sheave-wheel" class="sheave-wheel" aria-hidden="true">
+                  <div class="sheave-spokes"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Building Body: 4 Floors + Vertical Elevator Shaft -->
+            <div class="building-body">
+              <!-- SINGLE DELEGATED EVENT CONTAINER FOR ALL HALL CALL BUTTONS -->
+              <div id="building-floors" class="floors-column" role="region" aria-label="Building Floors">
+                <!-- Floor 4 (Down only) -->
+                <article class="floor-row floor-4" data-floor-row="4">
+                  <div class="floor-interior">
+                    <div class="floor-badge">
+                      <span class="floor-num">4F</span>
+                      <span class="floor-name">Penthouse</span>
+                    </div>
+                    <div class="corridor-scene scene-4" aria-hidden="true">
+                      <div class="window-frame"></div>
+                      <div class="potted-plant"></div>
+                    </div>
+                    <div id="occupants-floor-4" class="occupants-lane" aria-live="polite"></div>
+                  </div>
+                  <div class="hall-station" aria-label="Floor 4 call buttons">
+                    <button
+                      type="button"
+                      class="call-btn"
+                      data-floor="4"
+                      data-direction="down"
+                      aria-label="Floor 4 Down"
+                      title="Call elevator from Floor 4 going Down"
+                    >
+                      <span class="arrow">▼</span>
+                      <span class="dir-tag">DN</span>
+                    </button>
+                  </div>
+                </article>
+
+                <!-- Floor 3 (Up and Down) -->
+                <article class="floor-row floor-3" data-floor-row="3">
+                  <div class="floor-interior">
+                    <div class="floor-badge">
+                      <span class="floor-num">3F</span>
+                      <span class="floor-name">Studio</span>
+                    </div>
+                    <div class="corridor-scene scene-3" aria-hidden="true">
+                      <div class="window-frame"></div>
+                      <div class="drafting-desk"></div>
+                    </div>
+                    <div id="occupants-floor-3" class="occupants-lane" aria-live="polite"></div>
+                  </div>
+                  <div class="hall-station" aria-label="Floor 3 call buttons">
+                    <button
+                      type="button"
+                      class="call-btn"
+                      data-floor="3"
+                      data-direction="up"
+                      aria-label="Floor 3 Up"
+                      title="Call elevator from Floor 3 going Up"
+                    >
+                      <span class="arrow">▲</span>
+                      <span class="dir-tag">UP</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="call-btn"
+                      data-floor="3"
+                      data-direction="down"
+                      aria-label="Floor 3 Down"
+                      title="Call elevator from Floor 3 going Down"
+                    >
+                      <span class="arrow">▼</span>
+                      <span class="dir-tag">DN</span>
+                    </button>
+                  </div>
+                </article>
+
+                <!-- Floor 2 (Up and Down) -->
+                <article class="floor-row floor-2" data-floor-row="2">
+                  <div class="floor-interior">
+                    <div class="floor-badge">
+                      <span class="floor-num">2F</span>
+                      <span class="floor-name">Lounge</span>
+                    </div>
+                    <div class="corridor-scene scene-2" aria-hidden="true">
+                      <div class="window-frame"></div>
+                      <div class="bookshelf"></div>
+                    </div>
+                    <div id="occupants-floor-2" class="occupants-lane" aria-live="polite"></div>
+                  </div>
+                  <div class="hall-station" aria-label="Floor 2 call buttons">
+                    <button
+                      type="button"
+                      class="call-btn"
+                      data-floor="2"
+                      data-direction="up"
+                      aria-label="Floor 2 Up"
+                      title="Call elevator from Floor 2 going Up"
+                    >
+                      <span class="arrow">▲</span>
+                      <span class="dir-tag">UP</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="call-btn"
+                      data-floor="2"
+                      data-direction="down"
+                      aria-label="Floor 2 Down"
+                      title="Call elevator from Floor 2 going Down"
+                    >
+                      <span class="arrow">▼</span>
+                      <span class="dir-tag">DN</span>
+                    </button>
+                  </div>
+                </article>
+
+                <!-- Floor 1 (Up only) -->
+                <article class="floor-row floor-1" data-floor-row="1">
+                  <div class="floor-interior">
+                    <div class="floor-badge">
+                      <span class="floor-num">1F</span>
+                      <span class="floor-name">Lobby</span>
+                    </div>
+                    <div class="corridor-scene scene-1" aria-hidden="true">
+                      <div class="lobby-arch"></div>
+                      <div class="reception-desk"></div>
+                    </div>
+                    <div id="occupants-floor-1" class="occupants-lane" aria-live="polite"></div>
+                  </div>
+                  <div class="hall-station" aria-label="Floor 1 call buttons">
+                    <button
+                      type="button"
+                      class="call-btn"
+                      data-floor="1"
+                      data-direction="up"
+                      aria-label="Floor 1 Up"
+                      title="Call elevator from Floor 1 going Up"
+                    >
+                      <span class="arrow">▲</span>
+                      <span class="dir-tag">UP</span>
+                    </button>
+                  </div>
+                </article>
+              </div>
+
+              <!-- VERTICAL ELEVATOR SHAFT -->
+              <div class="shaft-column" aria-label="Elevator Shaft">
+                <div class="shaft-rails" aria-hidden="true"></div>
+
+                <!-- Floor landing markers inside shaft -->
+                <div class="shaft-landings" aria-hidden="true">
+                  <div class="shaft-landing" data-landing="4"><span>4</span></div>
+                  <div class="shaft-landing" data-landing="3"><span>3</span></div>
+                  <div class="shaft-landing" data-landing="2"><span>2</span></div>
+                  <div class="shaft-landing" data-landing="1"><span>1</span></div>
+                </div>
+
+                <!-- Counterweight -->
+                <div id="counterweight" class="counterweight" aria-hidden="true">
+                  <span class="cw-label">CW</span>
+                </div>
+
+                <!-- Hoist Cable -->
+                <div id="hoist-cable" class="hoist-cable" aria-hidden="true"></div>
+
+                <!-- Moving Elevator Car -->
+                <div id="elevator-car" class="elevator-car" aria-label="Elevator Car">
+                  <div class="car-header">
+                    <span id="car-mini-floor">1</span>
+                    <span id="car-mini-dir">•</span>
+                  </div>
+                  <div class="car-cabin">
+                    <div id="cabin-rider-slot" class="cabin-rider-slot"></div>
+                    <div id="car-door-left" class="car-door left"></div>
+                    <div id="car-door-right" class="car-door right"></div>
+                  </div>
+                  <div id="arrival-pulse" class="arrival-pulse" aria-hidden="true"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Foundation -->
+            <div class="building-foundation">
+              <span>FOUNDATION &amp; PIT BUFFER</span>
+              <span class="pit-tag">HOME BASE: 1F LOBBY</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- RIGHT STAGE: CONTROL PANEL + QUEUE + SIMULATOR CONTROLS -->
+        <aside class="right-column">
+          <!-- ELEVATOR CONTROL PANEL -->
+          <section class="card cop-card" aria-label="Elevator Control Panel">
+            <div class="card-header compact">
+              <div>
+                <h2>Elevator Control Panel</h2>
+                <span class="card-meta">Cabin Car Operating Panel (COP)</span>
+              </div>
+              <span class="listener-chip">1 Listener</span>
+            </div>
+
+            <!-- Digital LED Readout -->
+            <div class="cop-display">
+              <div class="cop-floor-readout">
+                <span id="panel-floor-num" class="led-floor">1</span>
+                <span id="panel-dir-arrow" class="led-arrow" aria-hidden="true">●</span>
+              </div>
+              <div class="cop-status-meta">
+                <div id="panel-status-badge" class="status-badge idle">IDLE AT LOBBY</div>
+                <p id="panel-status-detail" class="status-detail">
+                  Ready for floor call or cabin selection.
+                </p>
+              </div>
+            </div>
+
+            <!-- 5-Second Wait Countdown -->
+            <div id="wait-timer-box" class="wait-timer-box" aria-live="polite">
+              <div class="wait-timer-header">
+                <span>Destination Selection Window</span>
+                <strong id="wait-seconds-label">5.0s</strong>
+              </div>
+              <div class="wait-track">
+                <div id="wait-progress-fill" class="wait-fill"></div>
+              </div>
+            </div>
+
+            <!-- SINGLE DELEGATED EVENT CONTAINER FOR ALL CONTROL PANEL BUTTONS -->
+            <div
+              id="control-panel-buttons"
+              class="cop-buttons-grid"
+              role="group"
+              aria-label="Elevator Floor Selection Buttons"
+            >
+              <button
+                type="button"
+                class="panel-btn"
+                data-target-floor="4"
+                aria-label="Select Floor 4"
+              >
+                <span class="btn-ring">4</span>
+                <span class="btn-caption">Penthouse</span>
+              </button>
+              <button
+                type="button"
+                class="panel-btn"
+                data-target-floor="3"
+                aria-label="Select Floor 3"
+              >
+                <span class="btn-ring">3</span>
+                <span class="btn-caption">Studio</span>
+              </button>
+              <button
+                type="button"
+                class="panel-btn"
+                data-target-floor="2"
+                aria-label="Select Floor 2"
+              >
+                <span class="btn-ring">2</span>
+                <span class="btn-caption">Lounge</span>
+              </button>
+              <button
+                type="button"
+                class="panel-btn"
+                data-target-floor="1"
+                aria-label="Select Floor 1"
+              >
+                <span class="btn-ring">1</span>
+                <span class="btn-caption">Lobby</span>
+              </button>
+            </div>
+
+            <div id="rider-prompt" class="rider-prompt">
+              No passenger currently inside cabin.
+            </div>
+          </section>
+
+          <!-- FIFO QUEUE & WARNING CARD -->
+          <section id="queue-card" class="card queue-card" aria-label="FIFO Request Queue">
+            <div class="card-header compact">
+              <div>
+                <h2>FIFO Call Queue</h2>
+                <span class="card-meta">Serviced strictly in click sequence</span>
+              </div>
+              <div class="queue-controls-inline">
+                <span id="queue-count-badge" class="queue-badge">0 / 4</span>
+                <label class="max-limit-label" for="max-requests-select">Max</label>
+                <select id="max-requests-select" class="compact-select" aria-label="Maximum allowed requests">
+                  <option value="3">3</option>
+                  <option value="4" selected>4</option>
+                  <option value="5">5</option>
+                  <option value="6">6</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="queue-warning-banner" class="warning-banner hidden" role="alert">
+              <span class="warn-icon">⚠</span>
+              <span id="queue-warning-text">Maximum requests reached!</span>
+            </div>
+
+            <div id="fifo-queue-list" class="fifo-list">
+              <span class="queue-empty">Queue empty — elevator returns to 1F when idle.</span>
+            </div>
+          </section>
+
+          <!-- OCCUPANT GENERATOR & INTERVAL CONTROLS -->
+          <section class="card occupant-card" aria-label="Occupant Arrival Settings">
+            <div class="card-header compact">
+              <div>
+                <h2>Occupant Arrivals</h2>
+                <span class="card-meta">Random floor arrivals prompt call clicks</span>
+              </div>
+              <label class="switch-label">
+                <input id="auto-occupant-toggle" type="checkbox" checked />
+                <span class="switch-slider"></span>
+                <span id="auto-occupant-state" class="switch-text">ON</span>
+              </label>
+            </div>
+
+            <div class="interval-control-row">
+              <label for="occupant-interval-input" class="interval-label">
+                Arrival Interval (seconds)
+              </label>
+              <div class="interval-inputs">
+                <input
+                  id="occupant-interval-slider"
+                  type="range"
+                  min="2"
+                  max="20"
+                  step="1"
+                  value="6"
+                  aria-label="Occupant arrival interval slider"
+                />
+                <input
+                  id="occupant-interval-input"
+                  type="number"
+                  min="2"
+                  max="60"
+                  step="1"
+                  value="6"
+                  class="number-input"
+                  aria-label="Occupant arrival interval in seconds"
+                />
+              </div>
+            </div>
+
+            <div class="next-occupant-bar">
+              <span id="next-occupant-text">Next occupant in 6.0s</span>
+              <div class="mini-track">
+                <div id="next-occupant-fill" class="mini-fill"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- SINGLE HANDLER & EVENT INSPECTOR -->
+          <section class="card log-card" aria-label="Delegated Event Log">
+            <div class="card-header compact">
+              <div>
+                <h2>Event Handler Log</h2>
+                <span class="card-meta">2 delegated listeners total (Floors + Panel)</span>
+              </div>
+              <div class="stats-mini">
+                <span id="stat-trips">Trips: 0</span>
+                <span id="stat-calls">Calls: 0</span>
+              </div>
+            </div>
+            <ul id="event-log-list" class="event-log-list" aria-live="polite"></ul>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
